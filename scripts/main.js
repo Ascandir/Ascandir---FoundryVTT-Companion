@@ -988,26 +988,36 @@ class CompanionView {
   #renderSpells(groups, ov) {
     const owner = this.actor?.isOwner;
     const toggle = `<label class="acomp-toggle"><input type="checkbox" data-action="preparedOnly" ${this.preparedOnly ? "checked" : ""}> ${esc(L("PreparedOnly"))}</label>`;
-    const extra = ov.spellDC ? `<span class="acomp-extra" data-tooltip="${esc(L("SpellDCLong"))} · ${esc(L("SpellAttack"))}">${esc(L("SpellDC"))} ${ov.spellDC} · ${signed(ov.spellAtk)}</span>` : "";
+    const info = ov.spellDC ? `<div class="acomp-spellinfo"><span>${esc(ov.spellAbility)}</span><span>${esc(L("SpellDC"))} <b>${ov.spellDC}</b></span><span>${esc(L("SpellAttack"))} <b>${signed(ov.spellAtk)}</b></span></div>` : "";
     const html = groups.map((g) => {
       const items = g.items.filter((s) => !this.preparedOnly || s.level === 0 || s.method !== "spell" || s.prepared > 0);
       if ( !items.length && !g.slot && !g.pact ) return "";
-      const tiles = items.map((s) => {
-        let corner = "";
+      const rows = items.map((s) => {
+        let left = `<span class="acomp-prep-sp"></span>`;
         if ( s.method === "spell" && s.level > 0 ) {
           const icon = s.prepared === 2 ? "fa-thumbtack" : s.prepared ? "fa-book-open" : "fa-book";
           const tip = s.prepared === 2 ? L("AlwaysPrepared") : L("TogglePrepared");
-          corner += `<button type="button" class="acomp-mini ${s.prepared ? "on" : ""}" ${s.canPrepare && owner ? `data-action="prepare" data-id="${s.id}"` : "disabled"} data-tooltip="${esc(tip)}"><i class="fa-solid ${icon}"></i></button>`;
+          left = `<button type="button" class="acomp-prep ${s.prepared ? "on" : ""}" ${s.canPrepare && owner ? `data-action="prepare" data-id="${s.id}"` : "disabled"} data-tooltip="${esc(tip)}"><i class="fa-solid ${icon}"></i></button>`;
         }
-        if ( s.conc ) corner += `<span class="acomp-badge" data-tooltip="${esc(L("Concentration"))}">K</span>`;
-        if ( s.ritual ) corner += `<span class="acomp-badge" data-tooltip="${esc(L("Ritual"))}">R</span>`;
-        const unprepared = !(s.prepared || s.level === 0 || s.method !== "spell");
-        return this.#tile(s, { corner, cls: unprepared ? "is-empty" : "", tip: [s.name, s.meta].filter(Boolean).join(" – ") });
+        const badges = `${s.conc ? `<span class="acomp-badge" data-tooltip="${esc(L("Concentration"))}">K</span>` : ""}${s.ritual ? `<span class="acomp-badge" data-tooltip="${esc(L("Ritual"))}">R</span>` : ""}`;
+        const dim = !(s.prepared || s.level === 0 || s.method !== "spell");
+        const sel = this.selected?.id === s.id && !this.selected?.uuid ? "selected" : "";
+        return `
+          <div class="acomp-spell-row ${dim ? "dim" : ""} ${sel}" data-action="select" data-id="${s.id}" data-name="${esc(s.name.toLowerCase())}">
+            ${left}
+            <img src="${esc(absUrl(s.img))}" alt="" loading="lazy">
+            <div class="acomp-spell-text"><span class="acomp-spell-name">${esc(s.name)}</span>${s.meta ? `<span class="acomp-spell-meta">${esc(s.meta)}</span>` : ""}</div>
+            ${badges ? `<span class="acomp-badges">${badges}</span>` : ""}
+          </div>`;
       }).join("");
       const gems = this.#gems(g.slot) + (g.pact ? `<span class="acomp-pact">${esc(L("Pact"))}</span>${this.#gems(g.pact, "pact")}` : "");
-      return this.#group(g.label, tiles, gems);
+      return `
+        <section class="acomp-spell-group" data-group>
+          <div class="acomp-col-head acomp-spell-head"><span>${esc(g.label)}</span>${gems ? `<span class="acomp-group-extra">${gems}</span>` : ""}</div>
+          ${rows || `<div class="acomp-none ink">${esc(L("Empty"))}</div>`}
+        </section>`;
     }).join("");
-    return `${this.#searchBox("spells", toggle)}${this.#panel("spells", html || `<p class="acomp-none">${esc(L("Empty"))}</p>`, extra)}<p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p>`;
+    return `${this.#searchBox("spells", toggle)}<div class="acomp-drawer acomp-spells">${info}${html || `<p class="acomp-none ink">${esc(L("Empty"))}</p>`}</div><p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p>`;
   }
 
   #renderFeatures(groups) {
@@ -1088,12 +1098,12 @@ class CompanionView {
     let any = false;
     for ( const group of body.querySelectorAll("[data-group]") ) {
       let visible = 0;
-      for ( const tile of group.querySelectorAll(".acomp-tile") ) {
+      for ( const tile of group.querySelectorAll(".acomp-tile, .acomp-spell-row") ) {
         const hit = !term || tile.dataset.name.includes(term);
         tile.classList.toggle("hidden", !hit);
         if ( hit ) visible++;
       }
-      const hasTiles = group.querySelector(".acomp-tile");
+      const hasTiles = group.querySelector(".acomp-tile, .acomp-spell-row");
       group.classList.toggle("hidden", !!term && !!hasTiles && !visible);
       if ( visible ) any = true;
     }
@@ -1199,7 +1209,7 @@ class CompanionView {
         const id = target.dataset.id;
         if ( this.selected?.id === id && !this.selected.uuid && this.root.classList.contains("acomp-split") ) return;
         this.selected = { id };
-        for ( const r of this.root.querySelectorAll(".acomp-tile.selected") ) r.classList.remove("selected");
+        for ( const r of this.root.querySelectorAll("[data-action='select'].selected") ) r.classList.remove("selected");
         target.classList.add("selected");
         this.root.classList.add("acomp-has-detail");
         this.#renderDetail();
