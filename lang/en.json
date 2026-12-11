@@ -1,0 +1,114 @@
+{
+  "ACOMP": {
+    "Title": "Companion",
+    "Tabs": {
+      "overview": "Overview",
+      "spells": "Spells",
+      "features": "Features",
+      "inventory": "Inventory"
+    },
+    "Popout": "Open as separate window (2nd monitor / Xeneon Edge)",
+    "PopoutBlocked": "The browser blocked the window. Please allow pop-ups for Foundry and click again.",
+    "PopoutReconnect": "The Companion window could not reconnect automatically. Just click the Companion button again.",
+    "Reloading": "Foundry is reloading … this window will reconnect shortly.",
+    "Disconnected": "Lost connection to Foundry. Close this window and reopen it from Foundry.",
+    "NoActor": "No character found. You need to own a character in Foundry.",
+    "OpenSheet": "Open character sheet",
+    "Use": "Use",
+    "Cast": "Cast",
+    "Back": "Back",
+    "Search": "Search …",
+    "PreparedOnly": "Prepared only",
+    "Cantrips": "Cantrips",
+    "Level": "Level {level}",
+    "Pact": "Pact Magic",
+    "Innate": "Innate",
+    "AtWill": "At will",
+    "Ritual": "Ritual",
+    "Concentration": "Concentration",
+    "HP": "HP",
+    "HPLong": "Hit Points",
+    "AC": "AC",
+    "ACLong": "Armor Class",
+    "Init": "Init",
+    "InitLong": "Initiative",
+    "Speed": "Speed",
+    "SpeedLong": "Speed",
+    "Prof": "Prof",
+    "ProfLong": "Proficiency Bonus",
+    "SpellDC": "DC",
+    "SpellDCLong": "Spell Save DC",
+    "SpellAttack": "Spell Attack",
+    "Passive": "Pass.",
+    "PassiveLong": "Passive Perception",
+    "Inspiration": "Inspiration",
+    "Exhaustion": "Exhaustion {level}",
+    "DeathSaves": "Death Saves",
+    "HitDice": "Hit Dice",
+    "Abilities": "Abilities",
+    "Skills": "Skills",
+    "Save": "Save",
+    "SaveLong": "Saving Throw",
+    "Origin": "Origin & Classes",
+    "Other": "Other",
+    "Encumbrance": "Encumbrance",
+    "Quantity": "Quantity",
+    "Weight": "Weight",
+    "Price": "Price",
+    "Rarity": "Rarity",
+    "Attuned": "Attuned",
+    "Attunement": "Requires attunement",
+    "Equipped": "Equipped",
+    "ToggleEquip": "Equip / Unequip",
+    "TogglePrepared": "Prepare / Unprepare",
+    "Prepared": "Prepared",
+    "AlwaysPrepared": "Always prepared",
+    "Uses": "Uses",
+    "Requirements": "Requirements",
+    "Type": "Type",
+    "Range": "Range",
+    "Duration": "Duration",
+    "Activation": "Casting time",
+    "Components": "Components",
+    "School": "School",
+    "Target": "Target",
+    "Damage": "Damage",
+    "ClickHint": "Click an entry to read what it does.",
+    "NoDescription": "No description.",
+    "Empty": "Nothing here.",
+    "NoMatch": "No matches.",
+    "DialogElsewhere": "The dialog appears in the main Foundry window.",
+    "RollHint": "Click: roll · Shift: advantage · Ctrl: disadvantage",
+    "Contents": "Contents",
+    "Tool": {
+      "Open": "Open Companion",
+      "Popout": "Companion as separate window"
+    },
+    "Keybind": {
+      "Open": "Toggle Companion",
+      "Popout": "Open Companion as separate window"
+    },
+    "Settings": {
+      "FastRolls": {
+        "Name": "Roll without dialog",
+        "Hint": "Clicking abilities, saves and skills rolls immediately (Shift = advantage, Ctrl = disadvantage). Off: the normal roll dialog appears in the Foundry window."
+      },
+      "Reopen": {
+        "Name": "Restore separate window",
+        "Hint": "If the Companion was popped out last time, it reconnects or reopens after Foundry loads (pop-ups must be allowed)."
+      },
+      "Scale": {
+        "Name": "Font size",
+        "Hint": "Scales everything in the Companion (e.g. for the Xeneon Edge)."
+      },
+      "Toolsuite": {
+        "Name": "Connect to Xeneon Toolsuite",
+        "Hint": "Sends your character to the “FoundryVTT Companion” widget of the Ascandir Xeneon Toolsuite on this PC (Corsair Xeneon Edge). Only enable on the computer running the Toolsuite. Chrome/Edge will ask once whether the page may access apps on this device: allow it."
+      },
+      "ToolsuitePort": {
+        "Name": "Toolsuite port",
+        "Hint": "Only change if you changed it in the Toolsuite too (default 47803)."
+      }
+    }
+  }
+}

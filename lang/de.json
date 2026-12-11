@@ -1,0 +1,114 @@
+{
+  "ACOMP": {
+    "Title": "Companion",
+    "Tabs": {
+      "overview": "Übersicht",
+      "spells": "Zauber",
+      "features": "Merkmale",
+      "inventory": "Inventar"
+    },
+    "Popout": "Als eigenes Fenster öffnen (2. Monitor / Xeneon Edge)",
+    "PopoutBlocked": "Der Browser hat das Fenster blockiert. Bitte Pop-ups für Foundry erlauben und erneut klicken.",
+    "PopoutReconnect": "Companion-Fenster konnte nicht automatisch wieder verbunden werden. Einfach den Companion-Knopf erneut klicken.",
+    "Reloading": "Foundry wird neu geladen … das Fenster verbindet sich gleich wieder.",
+    "Disconnected": "Verbindung zu Foundry getrennt. Fenster schließen und in Foundry neu öffnen.",
+    "NoActor": "Kein Charakter gefunden. Dir muss in Foundry ein Charakter gehören.",
+    "OpenSheet": "Charakterbogen öffnen",
+    "Use": "Benutzen",
+    "Cast": "Wirken",
+    "Back": "Zurück",
+    "Search": "Suchen …",
+    "PreparedOnly": "Nur vorbereitete",
+    "Cantrips": "Zaubertricks",
+    "Level": "{level}. Grad",
+    "Pact": "Paktmagie",
+    "Innate": "Angeboren",
+    "AtWill": "Nach Belieben",
+    "Ritual": "Ritual",
+    "Concentration": "Konzentration",
+    "HP": "TP",
+    "HPLong": "Trefferpunkte",
+    "AC": "RK",
+    "ACLong": "Rüstungsklasse",
+    "Init": "Init",
+    "InitLong": "Initiative",
+    "Speed": "Bew.",
+    "SpeedLong": "Bewegungsrate",
+    "Prof": "ÜB",
+    "ProfLong": "Übungsbonus",
+    "SpellDC": "SG",
+    "SpellDCLong": "Zauber-SG",
+    "SpellAttack": "Zauberangriff",
+    "Passive": "Pass.",
+    "PassiveLong": "Passive Wahrnehmung",
+    "Inspiration": "Inspiration",
+    "Exhaustion": "Erschöpfung {level}",
+    "DeathSaves": "Todesrettungswürfe",
+    "HitDice": "Trefferwürfel",
+    "Abilities": "Attribute",
+    "Skills": "Fertigkeiten",
+    "Save": "RW",
+    "SaveLong": "Rettungswurf",
+    "Origin": "Herkunft & Klassen",
+    "Other": "Sonstiges",
+    "Encumbrance": "Traglast",
+    "Quantity": "Menge",
+    "Weight": "Gewicht",
+    "Price": "Preis",
+    "Rarity": "Seltenheit",
+    "Attuned": "Eingestimmt",
+    "Attunement": "Einstimmung nötig",
+    "Equipped": "Ausgerüstet",
+    "ToggleEquip": "Ausrüsten / Ablegen",
+    "TogglePrepared": "Vorbereiten / Nicht vorbereiten",
+    "Prepared": "Vorbereitet",
+    "AlwaysPrepared": "Immer vorbereitet",
+    "Uses": "Nutzungen",
+    "Requirements": "Voraussetzung",
+    "Type": "Typ",
+    "Range": "Reichweite",
+    "Duration": "Dauer",
+    "Activation": "Zeitaufwand",
+    "Components": "Komponenten",
+    "School": "Schule",
+    "Target": "Ziel",
+    "Damage": "Schaden",
+    "ClickHint": "Einen Eintrag anklicken, um nachzulesen, was er macht.",
+    "NoDescription": "Keine Beschreibung vorhanden.",
+    "Empty": "Nichts vorhanden.",
+    "NoMatch": "Keine Treffer.",
+    "DialogElsewhere": "Das Fenster dazu erscheint im Foundry-Hauptfenster.",
+    "RollHint": "Klick: würfeln · Shift: Vorteil · Strg: Nachteil",
+    "Contents": "Inhalt",
+    "Tool": {
+      "Open": "Companion öffnen",
+      "Popout": "Companion als eigenes Fenster"
+    },
+    "Keybind": {
+      "Open": "Companion öffnen/schließen",
+      "Popout": "Companion als eigenes Fenster öffnen"
+    },
+    "Settings": {
+      "FastRolls": {
+        "Name": "Würfe ohne Dialog",
+        "Hint": "Klicks auf Attribute, Rettungswürfe und Fertigkeiten würfeln sofort (Shift = Vorteil, Strg = Nachteil). Aus: Es erscheint der normale Würfeldialog im Foundry-Fenster."
+      },
+      "Reopen": {
+        "Name": "Eigenes Fenster wiederherstellen",
+        "Hint": "War das Companion-Fenster beim letzten Mal ausgelagert, wird es nach dem Laden von Foundry wieder verbunden bzw. geöffnet (Pop-ups müssen erlaubt sein)."
+      },
+      "Scale": {
+        "Name": "Schriftgröße",
+        "Hint": "Vergrößert oder verkleinert alles im Companion (z. B. für die Xeneon Edge)."
+      },
+      "Toolsuite": {
+        "Name": "Mit Xeneon Toolsuite verbinden",
+        "Hint": "Schickt deinen Charakter an das Widget „FoundryVTT Companion“ der Ascandir Xeneon Toolsuite auf diesem PC (Corsair Xeneon Edge). Nur auf dem Rechner einschalten, auf dem die Toolsuite läuft. Chrome/Edge fragen beim ersten Mal, ob die Seite auf Apps auf diesem Gerät zugreifen darf: zulassen."
+      },
+      "ToolsuitePort": {
+        "Name": "Toolsuite-Port",
+        "Hint": "Nur ändern, wenn du ihn auch in der Toolsuite geändert hast (Standard 47803)."
+      }
+    }
+  }
+}
