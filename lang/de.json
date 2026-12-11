@@ -5,7 +5,8 @@
       "overview": "Übersicht",
       "spells": "Zauber",
       "features": "Merkmale",
-      "inventory": "Inventar"
+      "inventory": "Inventar",
+      "party": "Gruppe"
     },
     "Popout": "Als eigenes Fenster öffnen (2. Monitor / Xeneon Edge)",
     "PopoutBlocked": "Der Browser hat das Fenster blockiert. Bitte Pop-ups für Foundry erlauben und erneut klicken.",
@@ -109,6 +110,11 @@
         "Name": "Toolsuite-Port",
         "Hint": "Nur ändern, wenn du ihn auch in der Toolsuite geändert hast (Standard 47803)."
       }
-    }
+    },
+    "LevelShort": "Stufe",
+    "Check": "Probe",
+    "Value": "Wert",
+    "PartyEmpty": "Keine Gruppe gefunden.",
+    "PartyEmptyGO": "In Ascandir - Groupoverview ist noch keine Gruppe festgelegt (macht der SL)."
   }
 }

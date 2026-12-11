@@ -2,7 +2,7 @@
   "id": "ascandir-foundryvtt-companion",
   "title": "Ascandir - FoundryVTT Companion",
   "description": "Dein Charakter auf einen Blick: Werte, Zauber, Talente & Merkmale und Inventar in einem kompakten Fenster. Einträge anklicken zeigt die volle Beschreibung. Lässt sich als eigenes Fenster auf einen zweiten Monitor oder die Xeneon Edge ziehen. Funktioniert mit allem, was per Plutonium importiert wurde.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Ascandir"

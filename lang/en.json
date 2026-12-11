@@ -5,7 +5,8 @@
       "overview": "Overview",
       "spells": "Spells",
       "features": "Features",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "party": "Party"
     },
     "Popout": "Open as separate window (2nd monitor / Xeneon Edge)",
     "PopoutBlocked": "The browser blocked the window. Please allow pop-ups for Foundry and click again.",
@@ -109,6 +110,11 @@
         "Name": "Toolsuite port",
         "Hint": "Only change if you changed it in the Toolsuite too (default 47803)."
       }
-    }
+    },
+    "LevelShort": "Level",
+    "Check": "Check",
+    "Value": "Value",
+    "PartyEmpty": "No party found.",
+    "PartyEmptyGO": "No party set in Ascandir - Groupoverview yet (the GM does that)."
   }
 }

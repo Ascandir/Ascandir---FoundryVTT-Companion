@@ -1,6 +1,6 @@
 # Ascandir - FoundryVTT Companion
 
-Dein Charakter auf einen Blick, für Foundry VTT v14 und dnd5e 6.x.
+Dein Charakter auf einen Blick, für Foundry VTT v14 und dnd5e 6.x. Optik und Bausteine wie das **Ascandir Combat HUD**: Portrait mit Werte-Chips, Holzpaneele mit Banner, Bildkacheln, Pergament-Schublade für Attribute und Fertigkeiten, Pergament-Tooltip für Beschreibungen. Das im Combat HUD gewählte Design (Rustikal, Gotik, Themer) wird übernommen.
 
 Alle Daten kommen live aus Foundry. Alles, was ihr per **Plutonium** importiert habt (Zauber, Talente, Völker, Klassen, Gegenstände), erscheint also automatisch, inklusive der vollen Beschreibungstexte.
 
@@ -11,6 +11,7 @@ Alle Daten kommen live aus Foundry. Alles, was ihr per **Plutonium** importiert 
 - **Zauber:** nach Grad sortiert, mit Zauberplätzen (inkl. Paktmagie), Komponenten, Zeitaufwand, Reichweite, Konzentration (K) und Ritual (R). Vorbereiten per Klick aufs Buch-Symbol, Filter „Nur vorbereitete“.
 - **Merkmale:** Herkunft & Klassen, Klassenmerkmale, Volksmerkmale, Hintergrund, Talente, jeweils mit Nutzungen (z. B. 3/4).
 - **Inventar:** Geld, Traglast, Gegenstände nach Art, Behälter-Inhalt eingerückt, Ausrüsten per Klick aufs Schild.
+- **Gruppe:** alle Gruppenmitglieder mit Porträt, RK, Trefferpunkten, Zuständen und Zauberplätzen. Die Gruppe und die SL-Vorgaben (TP genau / nur Balken / nur Verletzungsgrad, Zauberplätze, Todesrettungswürfe, Porträt-Quelle) kommen aus **Ascandir - Groupoverview**. Ohne das Modul wird die dnd5e-Hauptgruppe genommen. Antippen eines eigenen Charakters wechselt zu ihm.
 - **Anklicken = nachlesen:** Jeder Zauber, jedes Merkmal und jeder Gegenstand zeigt auf Pergament die Kennzahlen und die komplette Beschreibung. Verweise im Text (z. B. auf einen anderen Zauber) öffnen sich direkt dort. Mit „Wirken“/„Benutzen“ wird der Eintrag ganz normal in Foundry ausgelöst.
 - **Suche** in Zaubern, Merkmalen und Inventar.
 - **Eigenes Fenster:** Mit dem Pfeil-Symbol wandert der Companion in ein eigenes Browserfenster, das man auf den zweiten Monitor oder die Xeneon Edge ziehen kann. Er passt sich der Größe an: schmal = Liste, darauf tippen öffnet die Beschreibung; breit = Liste und Beschreibung nebeneinander; sehr breit (Xeneon Edge) = alles in Spalten.
