@@ -1,6 +1,6 @@
 # Ascandir - FoundryVTT Companion
 
-Dein Charakter auf einen Blick, für Foundry VTT v14 und dnd5e 6.x. Optik und Bausteine wie das **Ascandir Combat HUD**: Portrait mit Werte-Chips, Holzpaneele mit Banner, Bildkacheln, Pergament-Schublade für Attribute und Fertigkeiten, Pergament-Tooltip für Beschreibungen. Das im Combat HUD gewählte Design (Rustikal, Gotik, Themer) wird übernommen.
+Dein Charakter auf einen Blick, für Foundry VTT v14 und dnd5e 6.x. Farben und Texturen wie das **Ascandir Combat HUD**: Holz und Bronze für Kopf, Rahmen und Reiter, das HUD-Pergament überall, wo gelesen wird. Das im Combat HUD gewählte Design (Rustikal, Gotik, Themer) wird übernommen.
 
 Alle Daten kommen live aus Foundry. Alles, was ihr per **Plutonium** importiert habt (Zauber, Talente, Völker, Klassen, Gegenstände), erscheint also automatisch, inklusive der vollen Beschreibungstexte.
 

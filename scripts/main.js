@@ -832,7 +832,8 @@ class CompanionView {
     for ( const t of TABS ) this.root.classList.toggle(`acomp-tab-${t}`, t === this.tab);
     this.root.innerHTML = `
       <div class="acomp-shell">
-        ${this.#renderPortrait(actor, ov)}
+        ${this.#renderHeader(actor, ov)}
+        ${this.#renderVitals(ov)}
         <nav class="acomp-tabs">
           ${TABS.filter((t) => t !== "spells" || hasSpells).map((t) => `
             <button type="button" class="acomp-tab ${t === this.tab ? "active" : ""}" data-action="tab" data-tab="${t}" data-tooltip="${esc(L(`Tabs.${t}`))}">
@@ -855,98 +856,86 @@ class CompanionView {
     return `<div class="acomp-tip acomp-tip-hint"><i class="fa-solid fa-scroll"></i><p>${esc(L("ClickHint"))}</p></div>`;
   }
 
-  /* ---------- Portrait wie im Combat HUD ---------- */
-  #renderPortrait(actor, ov) {
+  /* ---------- Kopf: kleines Porträt, Name, Klasse ---------- */
+  #renderHeader(actor, ov) {
     const chars = ownedCharacters();
-    const hp = ov.hp;
-    const pct = hp.max ? Math.max(0, Math.min(1, hp.value / hp.max)) : 0;
-    const name = chars.length > 1
-      ? `<select class="acomp-name acomp-actor-select" data-action="actor">${chars.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>`
-      : `<div class="acomp-name">${esc(actor.name)}</div>`;
-    const cls = ov.classes.map((c) => `${esc(c.name)} ${c.levels}${c.sub ? ` (${esc(c.sub)})` : ""}`).join(" / ");
-    const desc = [ov.level ? `${esc(L("LevelShort"))} ${ov.level}` : "", cls].filter(Boolean).join(" · ");
-    const desc2 = [ov.raceName, ov.bgName].filter(Boolean).map(esc).join(" · ");
-    const effects = [];
-    if ( ov.inspiration ) effects.push(`<span class="acomp-effect acomp-effect-icon insp" data-tooltip="${esc(L("Inspiration"))}"><i class="fa-solid fa-sun"></i></span>`);
-    if ( ov.exhaustion ) effects.push(`<span class="acomp-effect acomp-effect-icon exh" data-tooltip="${esc(F("Exhaustion", { level: ov.exhaustion }))}"><i class="fa-solid fa-bed"></i><b>${ov.exhaustion}</b></span>`);
-    for ( const s of ov.statuses ) effects.push(`<img class="acomp-effect" src="${esc(absUrl(s.img))}" data-tooltip="${esc(s.name)}" alt="">`);
-    let death = "";
-    const dying = hp.value <= 0 && hp.max > 0;
-    if ( dying ) {
-      const mk = (n) => [0, 1, 2].map((i) => `<i class="fa-solid fa-circle ${i < n ? "on" : ""}"></i>`).join("");
-      death = `<div class="acomp-death-row"><span class="ok">${mk(num(ov.death.success))}</span>
-        <button type="button" class="acomp-death-btn" data-action="roll" data-kind="death" data-tooltip="${esc(L("DeathSaves"))}"><i class="fa-solid fa-skull"></i></button>
-        <span class="bad">${mk(num(ov.death.failure))}</span></div>`;
-    }
-    const chip = (icon, value, label, tip, extra = "") =>
-      `<div class="acomp-chip ${extra}" data-tooltip="${esc(tip)}"><i class="${icon}"></i><b>${esc(value)}</b><small>${esc(label)}</small></div>`;
+    const options = chars.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+    const cls = ov.classes.map((c) => `${esc(c.name)} ${c.levels}${c.sub ? ` <span class="acomp-dim">(${esc(c.sub)})</span>` : ""}`).join(" / ");
+    const sub = [ov.raceName ? esc(ov.raceName) : "", cls, ov.bgName ? esc(ov.bgName) : ""].filter(Boolean).join(" · ");
     return `
-      <header class="acomp-portrait ${dying ? "is-dying" : ""}">
-        <div class="acomp-portrait-img" style="background-image:${cssUrl(actor.img)}" data-action="sheet" data-tooltip="${esc(L("OpenSheet"))}"></div>
-        <div class="acomp-effects">${effects.join("")}</div>
-        ${this.popout ? "" : `<button type="button" class="acomp-corner" data-action="popout" data-tooltip="${esc(L("Popout"))}"><i class="fa-solid fa-up-right-from-square"></i></button>`}
-        <div class="acomp-portrait-info">
-          <div class="acomp-who">
-            <div class="acomp-desc">${desc}</div>
-            ${name}
-            ${desc2 ? `<div class="acomp-desc">${desc2}</div>` : ""}
-          </div>
-          ${death}
-          <div class="acomp-stats">
-            <div class="acomp-chip acomp-chip-hp" style="--pct:${pct}" data-tooltip="${esc(L("HPLong"))}">
-              <span class="acomp-hp-bar"></span><small>${esc(L("HP"))}</small><b>${hp.value}</b><span class="acomp-sep">/</span><b class="max">${hp.max}</b>${hp.temp ? `<b class="temp">+${hp.temp}</b>` : ""}
-            </div>
-            ${chip("fa-solid fa-shield-halved", ov.ac, L("AC"), L("ACLong"))}
-            ${ov.spellDC ? chip("fa-solid fa-hat-wizard", ov.spellDC, L("SpellDC"), `${L("SpellDCLong")} (${ov.spellAbility}) · ${L("SpellAttack")} ${signed(ov.spellAtk)}`) : ""}
-          </div>
-          <div class="acomp-stats">
-            ${chip("fa-solid fa-bolt", signed(ov.init), L("Init"), L("InitLong"))}
-            ${chip("fa-solid fa-person-running", ov.speed || "–", L("Speed"), ov.speeds.map((s) => `${s.label}: ${s.value}`).join(" · ") || L("SpeedLong"))}
-            ${chip("fa-solid fa-graduation-cap", signed(ov.prof), L("Prof"), L("ProfLong"))}
-            ${chip("fa-solid fa-eye", ov.passive, L("Passive"), L("PassiveLong"))}
-          </div>
+      <header class="acomp-head">
+        <div class="acomp-portrait" data-action="sheet" data-tooltip="${esc(L("OpenSheet"))}"><img src="${esc(absUrl(actor.img))}" alt=""></div>
+        <div class="acomp-ident">
+          ${chars.length > 1
+            ? `<select class="acomp-name acomp-actor-select" data-action="actor">${options}</select>`
+            : `<div class="acomp-name">${esc(actor.name)}</div>`}
+          <div class="acomp-sub">${sub}</div>
+        </div>
+        <div class="acomp-head-btns">
+          ${ov.level ? `<span class="acomp-level" data-tooltip="${esc(L("LevelShort"))}">${ov.level}</span>` : ""}
+          ${this.popout ? "" : `<button type="button" class="acomp-icon-btn" data-action="popout" data-tooltip="${esc(L("Popout"))}"><i class="fa-solid fa-up-right-from-square"></i></button>`}
         </div>
       </header>`;
   }
 
-  /* ---------- Holzpaneel mit Banner ---------- */
-  #panel(tab, inner, extra = "") {
+  /* ---------- TP-Balken und Werte ---------- */
+  #renderVitals(ov) {
+    const hp = ov.hp;
+    const pct = hp.max ? Math.max(0, Math.min(100, hp.value / hp.max * 100)) : 0;
+    const tempPct = hp.max ? Math.min(100 - pct, hp.temp / hp.max * 100) : 0;
+    const state = pct <= 25 ? "crit" : pct <= 50 ? "hurt" : "";
+    const chip = (icon, value, label, tip) =>
+      `<div class="acomp-chip" data-tooltip="${esc(tip)}"><i class="${icon}"></i><b>${esc(value)}</b><small>${esc(label)}</small></div>`;
+    const flags = [];
+    if ( ov.inspiration ) flags.push(`<span class="acomp-flag insp" data-tooltip="${esc(L("Inspiration"))}"><i class="fa-solid fa-sun"></i></span>`);
+    if ( ov.exhaustion ) flags.push(`<span class="acomp-flag exh" data-tooltip="${esc(F("Exhaustion", { level: ov.exhaustion }))}"><i class="fa-solid fa-bed"></i>${ov.exhaustion}</span>`);
+    for ( const s of ov.statuses ) flags.push(`<span class="acomp-flag" data-tooltip="${esc(s.name)}"><img src="${esc(absUrl(s.img))}" alt=""></span>`);
+    let death = "";
+    if ( hp.value <= 0 && hp.max > 0 ) {
+      const pips = (n) => [0, 1, 2].map((i) => `<span class="pip ${i < n ? "on" : ""}"></span>`).join("");
+      death = `<button type="button" class="acomp-death" data-action="roll" data-kind="death" data-tooltip="${esc(L("DeathSaves"))}">
+        <i class="fa-solid fa-skull"></i><span class="ok">${pips(num(ov.death.success))}</span><span class="bad">${pips(num(ov.death.failure))}</span></button>`;
+    }
     return `
-      <div class="acomp-panel tint-${TAB_TINT[tab]}">
-        <div class="acomp-panel-label"><i class="${TAB_ICONS[tab]}"></i><span>${esc(L(`Tabs.${tab}`))}</span>${extra}</div>
-        <div class="acomp-panel-tiles">${inner}</div>
+      <div class="acomp-vitals">
+        <div class="acomp-hp ${state}" data-tooltip="${esc(L("HPLong"))}">
+          <div class="acomp-hp-txt"><small>${esc(L("HP"))}</small><b>${hp.value}</b><span>/ ${hp.max}</span>${hp.temp ? `<em>+${hp.temp}</em>` : ""}</div>
+          <div class="acomp-hp-bar"><span class="fill" style="width:${pct}%"></span><span class="temp" style="left:${pct}%;width:${tempPct}%"></span></div>
+        </div>
+        <div class="acomp-chips">
+          ${chip("fa-solid fa-shield-halved", ov.ac, L("AC"), L("ACLong"))}
+          ${chip("fa-solid fa-bolt", signed(ov.init), L("Init"), L("InitLong"))}
+          ${chip("fa-solid fa-person-running", ov.speed || "–", L("Speed"), ov.speeds.map((s) => `${s.label}: ${s.value}`).join(" · ") || L("SpeedLong"))}
+          ${chip("fa-solid fa-graduation-cap", signed(ov.prof), L("Prof"), L("ProfLong"))}
+          ${chip("fa-solid fa-eye", ov.passive, L("Passive"), L("PassiveLong"))}
+          ${ov.spellDC ? chip("fa-solid fa-hat-wizard", ov.spellDC, L("SpellDC"), `${L("SpellDCLong")} (${ov.spellAbility}) · ${L("SpellAttack")} ${signed(ov.spellAtk)}`) : ""}
+        </div>
+        ${flags.length || death ? `<div class="acomp-flags">${death}${flags.join("")}</div>` : ""}
       </div>`;
   }
 
-  /* ---------- Übersicht = Schublade aus dem HUD (Pergament) ---------- */
+  /* ---------- Übersicht: Attribute und Fertigkeiten auf Pergament ---------- */
   #renderOverview(ov) {
     const rollTitle = esc(L("RollHint"));
     const abilities = ov.abilities.map((a) => `
-      <div class="acomp-arow">
-        <span class="acomp-aname">${esc(a.label)}<small>${a.value}</small></span>
-        <button type="button" class="acomp-roll" data-action="roll" data-kind="check" data-key="${a.key}" data-tooltip="${esc(a.label)} – ${rollTitle}"><i class="fa-solid fa-dice-d20"></i>${signed(a.mod)}</button>
-        <button type="button" class="acomp-roll ${a.saveProf ? "prof" : ""}" data-action="roll" data-kind="save" data-key="${a.key}" data-tooltip="${esc(L("SaveLong"))} ${esc(a.label)} – ${rollTitle}"><i class="fa-solid ${a.saveProf ? "fa-circle" : "fa-shield"}"></i>${signed(a.save)}</button>
+      <div class="acomp-ability">
+        <button type="button" class="acomp-ab-main" data-action="roll" data-kind="check" data-key="${a.key}" data-tooltip="${esc(a.label)} – ${rollTitle}">
+          <span class="abbr">${esc(a.abbr)}</span><span class="mod">${signed(a.mod)}</span><span class="score">${a.value}</span>
+        </button>
+        <button type="button" class="acomp-ab-save ${a.saveProf ? "prof" : ""}" data-action="roll" data-kind="save" data-key="${a.key}" data-tooltip="${esc(L("SaveLong"))} ${esc(a.label)} – ${rollTitle}">
+          <span class="dot"></span>${esc(L("Save"))} ${signed(a.save)}
+        </button>
       </div>`).join("");
     const profIcon = (p) => p >= 2 ? "fa-solid fa-circle-check" : p >= 1 ? "fa-solid fa-circle" : p > 0 ? "fa-solid fa-circle-half-stroke" : "fa-regular fa-circle";
     const skills = ov.skills.map((s) => `
-      <button type="button" class="acomp-row-btn ${s.prof > 0 ? "prof" : ""}" data-action="roll" data-kind="skill" data-key="${s.key}" data-tooltip="${esc(s.label)} · ${esc(L("Passive"))} ${s.passive} – ${rollTitle}">
-        <i class="${profIcon(s.prof)}"></i><span>${esc(s.label)}</span><small>${esc(s.ability)}</small><b class="acomp-roll">${signed(s.total)}</b>
+      <button type="button" class="acomp-skill ${s.prof > 0 ? "prof" : ""}" data-action="roll" data-kind="skill" data-key="${s.key}" data-tooltip="${esc(s.label)} · ${esc(L("Passive"))} ${s.passive} – ${rollTitle}">
+        <i class="${profIcon(s.prof)}"></i><span class="name">${esc(s.label)}</span><span class="abil">${esc(s.ability)}</span><span class="total">${signed(s.total)}</span>
       </button>`).join("");
-    const extra = [];
-    if ( ov.hitDice ) extra.push(`<div class="acomp-arow acomp-arow-plain"><span class="acomp-aname">${esc(L("HitDice"))}</span><b>${ov.hitDice.value}/${ov.hitDice.max}</b></div>`);
+    const extra = ov.hitDice ? `<div class="acomp-extra-line">${esc(L("HitDice"))} <b>${ov.hitDice.value}/${ov.hitDice.max}</b></div>` : "";
     return `
-      <div class="acomp-drawer">
-        <div class="acomp-drawer-cols">
-          <div class="acomp-drawer-abilities">
-            <div class="acomp-col-head"><span>${esc(L("Abilities"))}</span><span>${esc(L("Check"))}</span><span>${esc(L("Save"))}</span></div>
-            ${abilities}
-            ${extra.join("")}
-          </div>
-          <div class="acomp-drawer-skills">
-            <div class="acomp-col-head"><span>${esc(L("Skills"))}</span><span>${esc(L("Value"))}</span></div>
-            ${skills}
-          </div>
-        </div>
+      <div class="acomp-overview">
+        <section class="acomp-sheet"><h3>${esc(L("Abilities"))}</h3><div class="acomp-abilities">${abilities}</div>${extra}</section>
+        <section class="acomp-sheet"><h3>${esc(L("Skills"))}</h3><div class="acomp-skills">${skills}</div></section>
       </div>`;
   }
 
@@ -960,23 +949,23 @@ class CompanionView {
       </div>`;
   }
 
-  /* ---------- Kachel wie im HUD ---------- */
-  #tile(item, { qty = "", corner = "", cls = "", tip = "" } = {}) {
+  /* ---------- Listenzeile (für Zauber, Merkmale, Inventar) ---------- */
+  #row(item, { left = "", right = "", meta = "", cls = "", depth = 0 } = {}) {
     const sel = this.selected?.id === item.id && !this.selected?.uuid ? "selected" : "";
     return `
-      <div class="acomp-tile ${cls} ${sel}" data-action="select" data-id="${item.id}" data-name="${esc(item.name.toLowerCase())}"
-           style="background-image:${cssUrl(item.img)}" data-tooltip="${esc(tip || item.name)}">
-        ${qty !== "" ? `<span class="acomp-qty">${esc(qty)}</span>` : ""}
-        ${corner ? `<span class="acomp-tile-corner">${corner}</span>` : ""}
-        <span class="acomp-tile-label">${esc(item.name)}</span>
+      <div class="acomp-row ${cls} ${sel}" data-action="select" data-id="${item.id}" data-name="${esc(item.name.toLowerCase())}" style="--depth:${depth}">
+        ${left}
+        <img class="acomp-row-img" src="${esc(absUrl(item.img))}" alt="" loading="lazy">
+        <div class="acomp-row-text"><span class="acomp-row-name">${esc(item.name)}</span>${meta ? `<span class="acomp-row-meta">${esc(meta)}</span>` : ""}</div>
+        ${right}
       </div>`;
   }
 
-  #group(label, tiles, extra = "") {
+  #group(label, rows, extra = "") {
     return `
       <section class="acomp-group" data-group>
-        <div class="acomp-group-head"><span>${esc(label)}</span>${extra ? `<span class="acomp-group-extra">${extra}</span>` : ""}</div>
-        <div class="acomp-group-grid">${tiles || `<span class="acomp-none">${esc(L("Empty"))}</span>`}</div>
+        <h4 class="acomp-group-head"><span>${esc(label)}</span>${extra ? `<span class="acomp-group-extra">${extra}</span>` : ""}</h4>
+        ${rows || `<div class="acomp-none">${esc(L("Empty"))}</div>`}
       </section>`;
   }
 
@@ -1001,93 +990,69 @@ class CompanionView {
         }
         const badges = `${s.conc ? `<span class="acomp-badge" data-tooltip="${esc(L("Concentration"))}">K</span>` : ""}${s.ritual ? `<span class="acomp-badge" data-tooltip="${esc(L("Ritual"))}">R</span>` : ""}`;
         const dim = !(s.prepared || s.level === 0 || s.method !== "spell");
-        const sel = this.selected?.id === s.id && !this.selected?.uuid ? "selected" : "";
-        return `
-          <div class="acomp-spell-row ${dim ? "dim" : ""} ${sel}" data-action="select" data-id="${s.id}" data-name="${esc(s.name.toLowerCase())}">
-            ${left}
-            <img src="${esc(absUrl(s.img))}" alt="" loading="lazy">
-            <div class="acomp-spell-text"><span class="acomp-spell-name">${esc(s.name)}</span>${s.meta ? `<span class="acomp-spell-meta">${esc(s.meta)}</span>` : ""}</div>
-            ${badges ? `<span class="acomp-badges">${badges}</span>` : ""}
-          </div>`;
+        return this.#row(s, { left, meta: s.meta, right: badges ? `<span class="acomp-badges">${badges}</span>` : "", cls: dim ? "dim" : "" });
       }).join("");
       const gems = this.#gems(g.slot) + (g.pact ? `<span class="acomp-pact">${esc(L("Pact"))}</span>${this.#gems(g.pact, "pact")}` : "");
-      return `
-        <section class="acomp-spell-group" data-group>
-          <div class="acomp-col-head acomp-spell-head"><span>${esc(g.label)}</span>${gems ? `<span class="acomp-group-extra">${gems}</span>` : ""}</div>
-          ${rows || `<div class="acomp-none ink">${esc(L("Empty"))}</div>`}
-        </section>`;
+      return this.#group(g.label, rows, gems);
     }).join("");
-    return `${this.#searchBox("spells", toggle)}<div class="acomp-drawer acomp-spells">${info}${html || `<p class="acomp-none ink">${esc(L("Empty"))}</p>`}</div><p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p>`;
+    return `${this.#searchBox("spells", toggle)}<div class="acomp-sheet acomp-list">${info}${html || `<p class="acomp-none">${esc(L("Empty"))}</p>`}<p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p></div>`;
   }
 
   #renderFeatures(groups) {
-    const html = groups.map((g) => this.#group(g.label, g.items.map((f) => this.#tile(f, {
-      qty: f.uses ? f.uses.label : "",
-      cls: f.uses && f.uses.value <= 0 ? "is-empty" : "",
-      tip: [f.name, f.meta].filter(Boolean).join(" – ")
+    const html = groups.map((g) => this.#group(g.label, g.items.map((f) => this.#row(f, {
+      meta: f.meta,
+      right: f.uses ? `<span class="acomp-uses" data-tooltip="${esc(L("Uses"))}${f.uses.recovery ? ` (${esc(f.uses.recovery)})` : ""}">${f.uses.label}</span>` : ""
     })).join(""))).join("");
-    return `${this.#searchBox("features")}${this.#panel("features", html || `<p class="acomp-none">${esc(L("Empty"))}</p>`)}<p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p>`;
+    return `${this.#searchBox("features")}<div class="acomp-sheet acomp-list">${html || `<p class="acomp-none">${esc(L("Empty"))}</p>`}<p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p></div>`;
   }
 
   #renderInventory(inv) {
     const owner = this.actor?.isOwner;
-    const coins = inv.currency.filter((c) => c.value || ["gp", "sp", "cp"].includes(c.key))
-      .map((c) => `<div class="acomp-chip acomp-coin coin-${esc(c.key)}"><i class="fa-solid fa-coins"></i><b>${c.value}</b><small>${esc(c.abbr)}</small></div>`).join("");
+    const currency = inv.currency.filter((c) => c.value || ["gp", "sp", "cp"].includes(c.key))
+      .map((c) => `<span class="acomp-coin coin-${esc(c.key)}"><b>${c.value}</b>${esc(c.abbr)}</span>`).join("");
     const enc = inv.encumbrance
-      ? `<div class="acomp-chip acomp-chip-hp acomp-enc" style="--pct:${inv.encumbrance.pct / 100}" data-tooltip="${esc(L("Encumbrance"))}"><span class="acomp-hp-bar"></span><i class="fa-solid fa-weight-hanging"></i><b>${inv.encumbrance.value}</b><span class="acomp-sep">/</span><b class="max">${inv.encumbrance.max}</b></div>`
+      ? `<div class="acomp-enc" data-tooltip="${esc(L("Encumbrance"))}"><i class="fa-solid fa-weight-hanging"></i><div class="bar"><span style="width:${inv.encumbrance.pct}%"></span></div><small>${inv.encumbrance.value}/${inv.encumbrance.max}</small></div>`
       : "";
-    const tileOf = (i) => {
-      let corner = "";
-      if ( i.equippable ) corner += `<button type="button" class="acomp-mini ${i.equipped ? "on" : ""}" ${owner ? `data-action="equip" data-id="${i.id}"` : "disabled"} data-tooltip="${esc(i.equipped ? L("Equipped") : L("ToggleEquip"))}"><i class="fa-solid fa-shield-halved"></i></button>`;
-      if ( i.attuned ) corner += `<span class="acomp-badge sun" data-tooltip="${esc(L("Attuned"))}"><i class="fa-solid fa-sun"></i></span>`;
-      const qty = i.uses ? i.uses.label : (i.qty !== 1 ? i.qty : "");
-      return this.#tile(i, { qty, corner, cls: i.uses && i.uses.value <= 0 ? "is-empty" : "", tip: [i.name, i.weight].filter(Boolean).join(" – ") });
-    };
-    const groups = [];
-    for ( const g of inv.groups ) {
-      const top = g.items.filter((i) => !i.depth);
-      groups.push(this.#group(g.label, top.map(tileOf).join("")));
-      const nested = new Map();
-      for ( const i of g.items.filter((x) => x.depth) ) {
-        if ( !nested.has(i.parent) ) nested.set(i.parent, []);
-        nested.get(i.parent).push(i);
-      }
-      for ( const [parent, list] of nested ) groups.push(this.#group(`${L("Contents")}: ${parent}`, list.map(tileOf).join("")));
-    }
+    const html = inv.groups.map((g) => this.#group(g.label, g.items.map((i) => {
+      const right = [
+        i.uses ? `<span class="acomp-uses" data-tooltip="${esc(L("Uses"))}">${i.uses.label}</span>` : "",
+        i.qty !== 1 ? `<span class="acomp-qty" data-tooltip="${esc(L("Quantity"))}">×${i.qty}</span>` : "",
+        i.attuned ? `<span class="acomp-attuned" data-tooltip="${esc(L("Attuned"))}"><i class="fa-solid fa-sun"></i></span>` : "",
+        i.equippable ? `<button type="button" class="acomp-equip ${i.equipped ? "on" : ""}" ${owner ? `data-action="equip" data-id="${i.id}"` : "disabled"} data-tooltip="${esc(i.equipped ? L("Equipped") : L("ToggleEquip"))}"><i class="fa-solid fa-shield-halved"></i></button>` : `<span class="acomp-prep-sp"></span>`
+      ].join("");
+      return this.#row(i, { meta: i.weight, right, depth: i.depth, cls: i.depth ? "nested" : "" });
+    }).join(""))).join("");
     return `
-      <div class="acomp-purse">${coins}${enc}</div>
+      <div class="acomp-purse">${currency}${enc}</div>
       ${this.#searchBox("inventory")}
-      ${this.#panel("inventory", groups.join("") || `<p class="acomp-none">${esc(L("Empty"))}</p>`)}
-      <p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p>`;
+      <div class="acomp-sheet acomp-list">${html || `<p class="acomp-none">${esc(L("Empty"))}</p>`}<p class="acomp-nomatch hidden">${esc(L("NoMatch"))}</p></div>`;
   }
 
-  /* ---------- Gruppe (Einstellungen aus Ascandir - Groupoverview) ---------- */
+  /* ---------- Gruppe (Einstellungen aus Ascandir - Groupoverview), untereinander ---------- */
   #renderParty(party) {
     if ( !party.members.length ) {
-      return this.#panel("party", `<p class="acomp-none">${esc(L(party.source === "groupoverview" ? "PartyEmptyGO" : "PartyEmpty"))}</p>`);
+      return `<div class="acomp-sheet"><p class="acomp-none">${esc(L(party.source === "groupoverview" ? "PartyEmptyGO" : "PartyEmpty"))}</p></div>`;
     }
-    const cards = party.members.map((m) => {
+    const rows = party.members.map((m) => {
       let hp;
-      if ( m.mode === "status" ) hp = `<div class="acomp-chip acomp-injury injury-${m.injury.level}"><b>${esc(m.injury.label)}</b></div>`;
+      if ( m.mode === "status" ) hp = `<div class="acomp-injury injury-${m.injury.level}">${esc(m.injury.label)}</div>`;
       else {
-        const txt = m.mode === "exact" ? `<b>${m.hp.value}</b><span class="acomp-sep">/</span><b class="max">${m.hp.max}</b>${m.hp.temp ? `<b class="temp">+${m.hp.temp}</b>` : ""}` : "";
-        hp = `<div class="acomp-chip acomp-chip-hp hp-${m.hpClass}" style="--pct:${m.hp.pct / 100}"><span class="acomp-hp-bar"></span><small>${esc(L("HP"))}</small>${txt}</div>`;
+        const txt = m.mode === "exact" ? `<span class="acomp-member-hp-txt"><b>${m.hp.value}</b> / ${m.hp.max}${m.hp.temp ? ` <em>+${m.hp.temp}</em>` : ""}</span>` : "";
+        hp = `<div class="acomp-member-hp hp-${m.hpClass}"><div class="acomp-hp-bar"><span class="fill" style="width:${m.hp.pct}%"></span><span class="temp" style="left:${m.hp.pct}%;width:${Math.min(100 - m.hp.pct, m.hp.tempPct)}%"></span></div>${txt}</div>`;
       }
       const slots = m.slots.length ? `<div class="acomp-member-slots">${m.slots.map((s) => `<span class="acomp-slot" data-tooltip="${esc(s.pact ? L("Pact") : F("Level", { level: s.level }))}: ${s.value}/${s.max}"><b>${s.pact ? "P" : s.level}</b>${this.#gems(s, s.pact ? "pact" : "spell")}</span>`).join("")}</div>` : "";
-      const death = m.death ? `<div class="acomp-death-row small"><span class="ok">${[0, 1, 2].map((i) => `<i class="fa-solid fa-circle ${i < m.death.success ? "on" : ""}"></i>`).join("")}</span><i class="fa-solid fa-skull"></i><span class="bad">${[0, 1, 2].map((i) => `<i class="fa-solid fa-circle ${i < m.death.failure ? "on" : ""}"></i>`).join("")}</span></div>` : "";
+      const effects = m.effects.length ? `<div class="acomp-member-effects">${m.effects.map((e) => `<img src="${esc(absUrl(e.img))}" data-tooltip="${esc(e.name)}" alt="">`).join("")}</div>` : "";
+      const death = m.death ? `<div class="acomp-member-death"><i class="fa-solid fa-skull"></i><span class="ok">${[0, 1, 2].map((i) => `<span class="pip ${i < m.death.success ? "on" : ""}"></span>`).join("")}</span><span class="bad">${[0, 1, 2].map((i) => `<span class="pip ${i < m.death.failure ? "on" : ""}"></span>`).join("")}</span></div>` : "";
       return `
         <div class="acomp-member ${m.active ? "active" : ""} ${m.id === this.actorId ? "self" : ""} hp-${m.hpClass}" ${m.owned ? `data-action="member" data-id="${m.id}"` : ""}>
-          <div class="acomp-member-img" style="background-image:${cssUrl(m.img)}"></div>
+          <img class="acomp-member-img" src="${esc(absUrl(m.img))}" alt="">
           <div class="acomp-member-body">
-            <div class="acomp-member-head"><span class="acomp-member-name">${esc(m.name)}</span>
-              <div class="acomp-chip" data-tooltip="${esc(L("ACLong"))}"><i class="fa-solid fa-shield-halved"></i><b>${esc(m.ac)}</b></div></div>
-            ${hp}
-            ${m.effects.length ? `<div class="acomp-member-effects">${m.effects.map((e) => `<img src="${esc(absUrl(e.img))}" data-tooltip="${esc(e.name)}" alt="">`).join("")}</div>` : ""}
-            ${death}${slots}
+            <div class="acomp-member-head"><span class="acomp-member-name">${esc(m.name)}</span>${effects}<span class="acomp-member-ac" data-tooltip="${esc(L("ACLong"))}"><i class="fa-solid fa-shield-halved"></i>${esc(m.ac)}</span></div>
+            ${hp}${death}${slots}
           </div>
         </div>`;
     }).join("");
-    return this.#panel("party", `<div class="acomp-party">${cards}</div>`);
+    return `<div class="acomp-sheet acomp-party">${rows}</div>`;
   }
 
   /** Suche filtert nur die vorhandenen Kacheln, damit der Fokus im Feld bleibt. */
@@ -1098,12 +1063,12 @@ class CompanionView {
     let any = false;
     for ( const group of body.querySelectorAll("[data-group]") ) {
       let visible = 0;
-      for ( const tile of group.querySelectorAll(".acomp-tile, .acomp-spell-row") ) {
+      for ( const tile of group.querySelectorAll(".acomp-row") ) {
         const hit = !term || tile.dataset.name.includes(term);
         tile.classList.toggle("hidden", !hit);
         if ( hit ) visible++;
       }
-      const hasTiles = group.querySelector(".acomp-tile, .acomp-spell-row");
+      const hasTiles = group.querySelector(".acomp-row");
       group.classList.toggle("hidden", !!term && !!hasTiles && !visible);
       if ( visible ) any = true;
     }
@@ -1627,7 +1592,7 @@ class ToolsuiteBridge {
     while ( this.active && loop === this.#loop ) {
       try {
         this.#abort = new AbortController();
-        const res = await fetch(`${this.base}/foundry/poll?wait=25`, { cache: "no-store", signal: this.#abort.signal });
+        const res = await fetch(`${this.base}/foundry/poll?wait=15`, { cache: "no-store", signal: this.#abort.signal });
         const json = await res.json();
         if ( !this.connected ) { this.#setConnected(true); this.pushSoon(); }
         failures = 0;
@@ -1641,13 +1606,25 @@ class ToolsuiteBridge {
     }
   }
 
+  #done = new Map();
+
   async #handle(cmd) {
+    // Doppelt zugestellte Befehle (Toolsuite schickt nach 3 s ohne Antwort erneut) nur einmal ausführen
+    if ( this.#done.has(cmd.id) ) {
+      const prev = await this.#done.get(cmd.id);
+      try { await fetch(`${this.base}/foundry/result`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: cmd.id, ...prev }) }); } catch ( e ) { /* egal */ }
+      return;
+    }
+    let resolveDone;
+    this.#done.set(cmd.id, new Promise((r) => { resolveDone = r; }));
+    if ( this.#done.size > 200 ) this.#done.delete(this.#done.keys().next().value);
     let result;
     try {
       result = { ok: true, data: await this.#exec(cmd) };
     } catch ( err ) {
       result = { ok: false, error: String(err?.message ?? err) };
     }
+    resolveDone(result);
     try {
       await fetch(`${this.base}/foundry/result`, {
         method: "POST",
